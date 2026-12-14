@@ -137,7 +137,8 @@
     "wording_version": "v2-wix-csp-draft",
     "recording": null,
     "latest_control_run": "2026-11-25T21-31-12-031Z-check-101f1f12",
-    "revalidation_status": "November 26: enforced meta CSP and narrow-origin repair verified."
+    "revalidation_status": "November 26: enforced meta CSP and narrow-origin repair verified.",
+    "preflight_2026_12_14": "Public URL currently healthy; builder access needed to stage CSP again."
   },
   {
     "case_id": "WIX-CONSENT-01",
@@ -245,7 +246,8 @@
         "ground_truth_file": "evidence/2026-11-19T22-17-24-197Z-wp-config-0db8a867/run.json"
       }
     ],
-    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c"
+    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c",
+    "preflight_2026_12_14": "Restaged locally; absence confirmed."
   },
   {
     "case_id": "WP-CSP-01",
@@ -277,7 +279,8 @@
         "ground_truth_file": "evidence/2026-11-19T22-18-50-938Z-wp-config-a39faca1/run.json"
       }
     ],
-    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c"
+    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c",
+    "preflight_2026_12_14": "Restaged locally; enforced script policy confirmed. Left staged for a participant."
   },
   {
     "case_id": "WP-CONSENT-01",
@@ -360,7 +363,8 @@
         "ground_truth_file": "evidence/2026-11-19T22-18-07-540Z-wp-config-f1a3eabc/run.json"
       }
     ],
-    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c"
+    "revalidation_status": "Full control/broken/repair rerun on baseline 99e66db including Sid fix 74b254c",
+    "preflight_2026_12_14": "Restaged locally; cache HIT and script absence confirmed."
   },
   {
     "case_id": "FRAMER-SLOT-01",
@@ -419,7 +423,8 @@
     "repair_kind": "rollback of deliberately added preferences gating; Cookiebot retained",
     "latest_control_run": "2026-11-25T21-32-18-614Z-check-a6b823d0",
     "revalidation_status": "November 26 blocked result verified; real Preferences choice releases DOM tag. Consent-preserving HTTP-success capture pending. Current deployment is GTM-only.",
-    "latest_broken_run": "2026-11-26T05-23-21-492Z-check-e26cf25a"
+    "latest_broken_run": "2026-11-26T05-23-21-492Z-check-e26cf25a",
+    "preflight_2026_12_14": "Live hosted check found the preferences-held tag."
   },
   {
     "case_id": "FRAMER-GTM-01",
@@ -443,7 +448,8 @@
     "latest_control_run": "2026-11-26T05-26-42-990Z-check-9cf5ba08",
     "revalidation_status": "November 26 live-version rollback equivalent verified; historical original never-published-tag run retained.",
     "latest_broken_run": "2026-11-26T05-27-48-351Z-check-6a243be3",
-    "latest_repair_run": "2026-11-26T05-28-23-843Z-check-f43eeaae"
+    "latest_repair_run": "2026-11-26T05-28-23-843Z-check-f43eeaae",
+    "preflight_2026_12_14": "Historical reproduction. Shared URL currently serves the consent case."
   },
   {
     "case_id": "FRAMER-DRAFT-01",
@@ -471,7 +477,8 @@
       "state_score": "right",
       "explanation_score": "unknown",
       "reason": "Saved GTM embed remained unpublished; public absence cannot reveal editor state. Publishing restored HTTP 200."
-    }
+    },
+    "preflight_2026_12_14": "Historical reproduction. Shared URL currently serves the consent case."
   },
   {
     "case_id": "FRAMER-CACHE-01",

@@ -1,6 +1,8 @@
-# Case matrix — November 26
+# Case matrix — December 14
 
 Seven distinct failures reproduced across WordPress, Framer and Wix. Six Shopify cells remain access-blocked; eleven cells remain planned. Results span dated runs; see the revalidation notes for current versus historical evidence. Scores are evidence review, not participant success.
+
+December 14 preflight used checker revision `4acb38b` and the lab at `66a7094`. All three local WordPress failures were restaged. Final local state is CSP for participant testing. Wix currently loads the widget. Framer still withholds it for Preferences; the GTM and draft cases require distinct deployments. The shared public WordPress root returned HTTP 502 from the hosted checker (exit 2). Shopify's public password page is a pre-launch observation boundary; the six behind-gate configurations remain unscored. [December evidence](../evidence/2026-12-14-recording-preflight)
 
 | Case | Builder | Failure | Status | State | Explanation |
 |---|---|---|---|---|---|

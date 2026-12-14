@@ -1,0 +1,110 @@
+{
+  "healthy": {
+    "settings": [
+      [
+        "option",
+        "update",
+        "wa_lab_cache",
+        "no"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_case",
+        "healthy"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_installed",
+        "yes"
+      ]
+    ],
+    "headers": {}
+  },
+  "wrong-slot": {
+    "settings": [
+      [
+        "option",
+        "update",
+        "wa_lab_cache",
+        "no"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_case",
+        "wrong-slot"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_installed",
+        "yes"
+      ]
+    ],
+    "headers": {}
+  },
+  "cached": {
+    "settings": [
+      [
+        "option",
+        "update",
+        "wa_lab_cache",
+        "no"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_case",
+        "healthy"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_installed",
+        "no"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_cache",
+        "yes"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_installed",
+        "yes"
+      ]
+    ],
+    "headers": {
+      "x-install-lab-cache": "HIT"
+    }
+  },
+  "csp": {
+    "settings": [
+      [
+        "option",
+        "update",
+        "wa_lab_cache",
+        "no"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_case",
+        "csp"
+      ],
+      [
+        "option",
+        "update",
+        "wa_lab_installed",
+        "yes"
+      ]
+    ],
+    "headers": {
+      "content-security-policy": "script-src 'self'"
+    }
+  }
+}

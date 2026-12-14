@@ -1,0 +1,14 @@
+{
+  "url": "https://sadiqkarjikar10.wixsite.com/sadiq-install-lab",
+  "finalUrl": "https://sadiqkarjikar10.wixsite.com/sadiq-install-lab",
+  "state": "installed",
+  "sentence": "The WebAbility script loaded on this page.",
+  "nextStep": "Open the page and look for the accessibility button. If it does not show, add this domain to your WebAbility dashboard.",
+  "evidence": [
+    {
+      "kind": "script",
+      "scriptUrl": "https://widget.webability.io/widget.min.js",
+      "httpStatus": 200
+    }
+  ]
+}

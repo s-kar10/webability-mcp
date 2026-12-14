@@ -1,5 +1,5 @@
 {
-  "review": "Reviewed selected local WordPress and public Framer/Wix diagnostic output; no credentials, cookies, account screens or participant identities. Raw copied bytes preserved. Account screenshots and full Shopify/Wix page captures remain private. November 24 Toronto revalidation (November 25 UTC) includes repository test logs and public-site checks; generated test identifiers are fixture data, not account credentials. November 25\u201326: public Wix/Framer check output reviewed; unchanged copies, no account identifiers beyond public site/container configuration. November 26 GTM samples contain public resource URLs only. Initial same-page warm series retained but excluded from final timing conclusions due possible previous-navigation event overlap.",
+  "review": "Reviewed selected local WordPress and public Framer/Wix diagnostic output; no credentials, cookies, account screens or participant identities. Raw copied bytes preserved. Account screenshots and full Shopify/Wix page captures remain private. November 24 Toronto revalidation (November 25 UTC) includes repository test logs and public-site checks; generated test identifiers are fixture data, not account credentials. November 25–26: public Wix/Framer check output reviewed; unchanged copies, no account identifiers beyond public site/container configuration. November 26 GTM samples contain public resource URLs only. Initial same-page warm series retained but excluded from final timing conclusions due possible previous-navigation event overlap.",
   "files": [
     {
       "file": "evidence/2026-11-13T21-22-03-092Z-baseline-240679f3/build.stderr.txt",
@@ -1304,6 +1304,51 @@
     {
       "file": "evidence/2026-11-26T23-50-01-551Z-check-82feb5c9/stderr.txt",
       "sha256": "f5f646bb22e55b27b998f5883b2acd309d27da2e7b0b5576128ca60362eddb30",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/cached.json",
+      "sha256": "9cf53f2773ac6bd911a5e42c98099cbde752a464b9288f3b38923c7363d13640",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/configuration.json",
+      "sha256": "03e9bb70a03c4a664155445b013972171e5829dda8391199cc10ff34f207e851",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/csp.json",
+      "sha256": "4cde593e3f1c1dc66aa528ea2a38414385ae9d725ea7517292639e437fb508b2",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/framer.json",
+      "sha256": "90e015a7eacb10c893c3e330bbc9a878812b84632dfba5e2d1e23d3c097140d1",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/healthy.json",
+      "sha256": "32397450f96ca12bff836788d02c1de1cd2779df0500324b3de6f84921786e25",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/public-exits.txt",
+      "sha256": "fe48a17d411f498df543908cab2dbffa7dc412c1c191756b0002883fa8213ea4",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/wix.json",
+      "sha256": "592dd13ed686ee5587313e64187586b766b8bff58971245101f3d6e291dd3f8d",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/wordpress.stderr",
+      "sha256": "7abddffcb9f46902701d5b25a55fed7d2bf322daa3aaa12a68e5582b59b6d950",
+      "redactions": []
+    },
+    {
+      "file": "evidence/2026-12-14-recording-preflight/wrong-slot.json",
+      "sha256": "450b6313cdab1ff64416ecf21294e5c21fe73defe141e4c45b442f177d78ff0c",
       "redactions": []
     }
   ],
