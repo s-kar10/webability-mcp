@@ -1,0 +1,3 @@
+wix 0
+framer 1
+wordpress 2
