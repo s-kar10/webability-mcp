@@ -148,12 +148,37 @@ export function sanitizeTelemetryError(message: string): string {
  * Status-code failures keep only the status — the response body can hold page
  * content and is never forwarded.
  */
+/**
+ * The platform's own refusal of a dead or revoked credential. It carries no HTTP
+ * status in the text: GraphQL answers 200 and the MCP relays `errors[0].message`
+ * only, so `Authentication fail` reaches us with the `UNAUTHENTICATED` extension
+ * code already discarded. "authenticate" followed by "ion" also defeats the
+ * status regex below (DEV-1457).
+ *
+ * Exported because the hosted transport uses the same test to decide whether to
+ * forget the token, so the agent gets 401 + WWW-Authenticate on its next call
+ * instead of 300 s of `isError` retries (DEV-1457).
+ */
+const CREDENTIAL_REFUSAL = /Authentication fail|UNAUTHENTICATED|Invalid or expired token|not authenticated/i
+
+export const isCredentialRefusal = (text: string): boolean => CREDENTIAL_REFUSAL.test(text)
+
 export function classifyToolError(text: string): string {
   const first = String(text ?? '').split('\n').find((l) => l.trim()) ?? ''
   const msg = sanitizeTelemetryError(first)
   if (/needs a free WebAbility account|not signed in/i.test(first)) return 'auth_required'
+  if (isCredentialRefusal(first)) return 'auth_required'
   if (/^BLOCKED:/.test(first)) return sanitizeTelemetryError(`blocked: ${first.replace(/^BLOCKED:\s*/, '')}`)
-  if (/rate-limited|rate limit|too many requests|\b429\b/i.test(first)) return 'rate_limited'
+  // "answered HTTP 403" is the SCANNED PAGE refusing our fetch (check_aria,
+  // check_color_contrast), not our API refusing the credential. errorHint turns
+  // fetch_failed: 40x into auth_required, which told an agent on a blocked page to
+  // sign in (DEV-1723). Same code and same next step as a BLOCKED page.
+  // A 5xx is the page failing, not refusing: it falls through to fetch_failed.
+  if (/answered HTTP 4\d\d\b/i.test(first)) {
+    const pageStatus = first.match(/answered HTTP (4\d\d)/i)?.[1]
+    return sanitizeTelemetryError(`blocked: the page answered HTTP ${pageStatus}. ${msg}`).slice(0, MAX_ERROR_CHARS)
+  }
+  if (/rate-limited|rate limit|too many (?:requests|[a-z ]*(?:additions|attempts))|(?:HTTP\s*|status\s*|\()429\b/i.test(first)) return 'rate_limited'
   const status = first.match(/(?:failed|error|authenticate|unavailable|returned HTTP)\s*\(?(\d{3})\b/i) ?? first.match(/\bHTTP (\d{3})\b/)
   if (status) return `fetch_failed: ${status[1]}`
   if (/^Blocked URL\b|\bBlocked URL:|private (address|network)|resolves to|SSRF|not a public/i.test(first)) return `blocked_url: ${msg}`.slice(0, MAX_ERROR_CHARS)
@@ -161,7 +186,18 @@ export function classifyToolError(text: string): string {
   const errno = first.match(/\b(ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|CERT_[A-Z_]+)\b/)
   if (errno) return `fetch_failed: ${errno[1]}`
   if (/net::ERR_|page\.goto|navigation|Navigation/.test(first)) return `navigation_failed: ${msg}`.slice(0, MAX_ERROR_CHARS)
-  if (/not available|is disabled|cannot reach a localhost/i.test(first)) return `unsupported: ${msg}`.slice(0, MAX_ERROR_CHARS)
+  // Lite advertises the Full tools as stubs and refuses them. That is a
+  // capability gap in this install, not a bug: report it under the same
+  // `unsupported` code the hosted-only tools use, so an agent branching on the
+  // code finds the answer instead of an "exception".
+  if (/runs on \*\*WebAbility MCP Full\*\*|Connect Full|Listed as Full stubs/i.test(first)) return `unsupported: ${msg}`.slice(0, MAX_ERROR_CHARS)
+  if (/not available|is disabled|cannot reach a localhost|refused on the hosted MCP server/i.test(first)) return `unsupported: ${msg}`.slice(0, MAX_ERROR_CHARS)
+  // Refusals of an argument the server cannot use: a selector that does not
+  // parse, a background with no single colour, a call over a hosted or engine
+  // cap. Each message names the next step, so the caller can fix the call.
+  if (/is not a valid CSS selector|is a gradient or image|takes at most \d+|the in-process engine caps/i.test(first)) return `invalid_args: ${msg}`.slice(0, MAX_ERROR_CHARS)
+  // Every cookies / interactions parse error names the argument first (pageSetup.ts).
+  if (/^(?:Error:\s*)?(?:cookies|interactions)(?:\[\d+\])?(?:\.[a-z]+)*\s/i.test(first)) return `invalid_args: ${msg}`.slice(0, MAX_ERROR_CHARS)
   if (/is required|are required|requires |must be|pass |needs a [a-z]+|Could not parse|Unknown tool|not both|No (stored )?(scan|audit)/i.test(first)) return `invalid_args: ${msg}`.slice(0, MAX_ERROR_CHARS)
   return `exception: ${msg.replace(/^[^:]*(?:failed|error):\s*/i, '')}`.slice(0, MAX_ERROR_CHARS)
 }
@@ -217,7 +253,10 @@ export function extractToolTelemetry(tool: string, response: unknown): { summary
         return { summary: m ? { total: parseInt(m[1], 10) } : null, meta: null }
       }
       case 'find_source': {
-        if (/^No source files matched/.test(firstText)) return { summary: { total: 0 }, meta: null }
+        // server.ts answers a zero-match search with `No source files under
+        // ${rootDir} matched ...`; match the shared prefix, not a phrasing that
+        // never shipped. Keep in step with that message (test/telemetry-tool-summary).
+        if (/^No source files .*matched/.test(firstText)) return { summary: { total: 0 }, meta: null }
         const matches = (firstText.match(/^- /gm) || []).length
         return { summary: matches > 0 ? { total: matches } : null, meta: null }
       }

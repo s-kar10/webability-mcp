@@ -1,14 +1,14 @@
 {
   "name": "webability-accessibility",
   "displayName": "WebAbility Accessibility",
-  "version": "1.11.1",
+  "version": "1.12.2",
   "description": "Scan pages and HTML for WCAG 2.2 / ADA / Section 508 issues, get framework-aware fixes, and verify them. Free hosted MCP server from WebAbility.",
   "author": {
     "name": "WebAbility",
     "url": "https://webability.io"
   },
   "homepage": "https://webability.io",
-  "repository": "https://github.com/snayyar00/webability-mcp",
+  "repository": "https://github.com/Webabilityio/webability-mcp",
   "license": "MIT",
   "keywords": [
     "accessibility",

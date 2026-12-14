@@ -7,8 +7,18 @@ This folder is the Claude plugin for WebAbility. It holds only the plugin manife
 In Claude Code:
 
 ```
-/plugin install webability-accessibility --marketplace snayyar00/webability-mcp
+/plugin install webability-accessibility --marketplace Webabilityio/webability-mcp
 ```
+
+## Skills
+
+The plugin ships three skills, so Claude knows what to do with the tools:
+
+- `webability-fix` — find one WCAG issue in the repo, fix it in source, and prove it with a re-scan. Stops when the re-scan fails.
+- `webability-audit` — audit a page or a journey and report what was measured, never calling a blocked page clean.
+- `webability-setup` — connect a project: register the site, install the widget, verify it applied.
+
+They load automatically when the request matches. The same files are what `webability mcp install` writes into `~/.claude/skills`.
 
 ## What you can do
 
@@ -25,4 +35,4 @@ Scans and checks work with no account. A free WebAbility account unlocks full au
 - Website: https://www.webability.io
 - Privacy policy: https://www.webability.io/privacy-policy
 - Support: https://www.webability.io/contact
-- Source of the MCP server package: https://github.com/snayyar00/webability-mcp
+- Source of the MCP server package: https://github.com/Webabilityio/webability-mcp

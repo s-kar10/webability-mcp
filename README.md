@@ -1,5 +1,7 @@
 # WebAbility MCP
 
+[![WebAbility MCP server](https://glama.ai/mcp/servers/Webabilityio/webability-mcp/badge)](https://glama.ai/mcp/servers/Webabilityio/webability-mcp)
+
 Accessibility checks your coding agent can act on: scan a page with two engines, get a structured fix for each issue, then re-check that the fix landed.
 
 Free. Hosted at `https://mcp.webability.io/mcp`. No API key for scans. MIT.
@@ -9,7 +11,7 @@ Free. Hosted at `https://mcp.webability.io/mcp`. No API key for scans. MIT.
 **Claude Code** (plugin)
 
 ```text
-/plugin marketplace add snayyar00/webability-mcp
+/plugin marketplace add Webabilityio/webability-mcp
 /plugin install webability-accessibility@webability
 ```
 
@@ -26,14 +28,14 @@ or `claude mcp add --transport http webability https://mcp.webability.io/mcp`
 
 ## Check the widget after deployment
 
-Run `webability check-install <url>` with the packaged CLI. From this checkout,
+Run `webability-check-install <url>` with the packaged CLI. From this checkout,
 build it first with `pnpm install --frozen-lockfile && pnpm run build`.
 To try the executable in an isolated directory, run `npm pack` and install
 the resulting tarball there with `npm install /absolute/path/to/package.tgz`.
 Then run:
 
 ```sh
-npm exec --offline -- webability check-install https://your-deployment.example/pricing
+npm exec --offline -- webability-check-install https://your-deployment.example/pricing
 ```
 
 The CLI sends one public page URL to WebAbility's installation API. It accepts
@@ -49,13 +51,6 @@ higher limit. The client also recognizes an existing CLI login.
 
 On HTTP 502, retry the check. On HTTP 429, wait at least one minute before
 retrying. The CLI makes a single request with a 75-second timeout.
-
-The [GitHub Actions workflow](.github/workflows/check-install.yml) can be
-copied into a site's repository. It reads the public environment URL from a
-successful deployment status. For a deployment job that returns its URL as an
-output, call the workflow with `needs: deploy`, `uses: ./.github/workflows/check-install.yml`,
-and `with: { url: "${{ needs.deploy.outputs.url }}" }`. Either nonzero exit
-fails the job. The example builds an immutable revision with the new command.
 
 MCP clients call `check_install` with `{"url":"…"}`. The hosted transport
 uses the API and preserves the original MCP success state `present` and the
@@ -136,6 +131,7 @@ CI, a remote agent, or a dashboard-triggered scan cannot run Lite, because there
 WEBABILITY_API_KEY=<your-token> npx -y -p @webability/mcp webability-tunnel --port 3000
 ```
 
+The token comes from `WEBABILITY_API_KEY` in the environment, or from a piped stdin (`echo "$TOKEN" | webability-tunnel --port 3000`), or from `webability login`. `--token <t>` still works but is deprecated: command-line arguments are readable by every process on the machine and end up in CI logs.
 It prints a `https://tunnel.webability.io/t/<id>/` URL and a secret. Pass the URL as `url` and the secret as `tunnel_secret`:
 
 > "Scan https://tunnel.webability.io/t/abc123.../ with tunnel_secret &lt;secret&gt;"
@@ -160,6 +156,11 @@ Optional env:
 - `POSTHOG_PROJECT_API_KEY` or `POSTHOG_API_KEY` to enable PostHog MCP Analytics for MCP initialize, tools/list, and tool-call usage events.
 - `POSTHOG_HOST` (default `https://us.i.posthog.com`) for EU or self-hosted PostHog ingestion.
 - `WEBABILITY_POSTHOG_MCP_ANALYTICS=off` to force-disable PostHog MCP Analytics even when a PostHog key is present.
+- `TRUST_CF_CONNECTING_IP=true` when a self-hosted server sits behind Cloudflare and the origin accepts Cloudflare traffic alone: the anonymous trial and rate limit key on `CF-Connecting-IP`. Leave it unset if anything can reach the origin directly.
+- `TRUSTED_PROXY_HOPS` (default `1`) — how many of your own proxies append to `X-Forwarded-For` in front of the process. `1` for a single reverse proxy, `2` for Cloudflare then a reverse proxy, `0` if nothing proxies it. Only the rightmost N entries were written by your infrastructure; the leftmost is whatever the caller sent.
+
+Both are read once at boot and the effective choice is logged:
+`[mcp-http] client ip: the rightmost 1 entry of X-Forwarded-For (TRUSTED_PROXY_HOPS=1), falling back to the socket address`.
 
 ## Scan engines
 
@@ -248,7 +249,9 @@ Filters apply before the 50-item cap, so `minImpact: "serious"` returns every se
 | `generate_report_pdf` | Lite only | Turn scan findings into a branded WebAbility accessibility-report PDF saved next to the project — free, no account. Pass the `issues[]` from `scan_page`. For the full audit deliverable (Excel + evidence), use `start_audit`. |
 | `visual_audit` | Full (free w/ account; stub on Lite) | Pixel-level audit via vision (icon contrast, focus visibility, looks-like-a-button-but-isn't) |
 | `start_audit` | Full (free w/ account; stub on Lite) | Kick off the full server-side audit deliverable (report + Excel workbook). Returns an id to poll. |
-| `get_audit` | Full (free w/ account; stub on Lite) | Check an audit's progress and, once complete, get the severity summary + report/workbook download URLs. |
+| `get_audit` | Full (free w/ account; stub on Lite) | Check an audit's progress and, once complete, get the severity summary + report/workbook download URLs, plus the audit's dashboard page for a human |
+| `search_docs` | Lite + Full | Search this server's own docs offline — output controls, WCAG tags, fix ops and fixability, `verify_fix` reasons, Lite vs hosted (localhost, tunnel), error codes, limits. Milliseconds, no account, no network. |
+| `submit_feedback` | Lite + Full | Report a missing / broken / confusing tool to the maintainers, once per task. Goes to PostHog when a key is configured, otherwise to `~/.webability/feedback.jsonl`. |
 
 ## When to use this MCP
 
@@ -302,7 +305,7 @@ Two tools — `generate_ai_fix` and `visual_audit` — additionally send page co
 
 - [WebAbility](https://www.webability.io) — platform, widget, dashboard
 - [Documentation](https://www.webability.io/docs)
-- [GitHub](https://github.com/snayyar00/webability-mcp)
+- [GitHub](https://github.com/Webabilityio/webability-mcp)
 
 ## License
 

@@ -4,9 +4,9 @@ import { checkInstallApi, installUrl } from './installApi.js'
 import { assertSafeUrl } from './publicUrl.js'
 
 try {
-  const [command, raw, ...extra] = process.argv.slice(2)
-  if (command !== 'check-install' || !raw || extra.length) {
-    throw new Error('Usage: webability check-install <url>')
+  const [raw, ...extra] = process.argv.slice(2)
+  if (!raw || extra.length) {
+    throw new Error('Usage: webability-check-install <url>')
   }
   const url = installUrl(raw)
   await assertSafeUrl(url)

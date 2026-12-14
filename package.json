@@ -1,25 +1,25 @@
 {
   "name": "@webability/mcp",
-  "mcpName": "io.github.snayyar00/webability",
-  "version": "1.11.1",
+  "mcpName": "io.github.Webabilityio/webability",
+  "version": "1.12.2",
   "description": "WebAbility MCP server — WCAG 2.2 / ADA / EAA accessibility scanning that judges uncertain findings itself (issues + summary; what it cannot settle is dropped), framework-aware AI fix suggestions, and brand-palette contrast checks. For Cursor, Claude Code, and other IDEs.",
   "type": "module",
   "bin": {
     "mcp": "./dist/index.js",
-    "webability": "./dist/cli.js",
+    "webability-check-install": "./dist/cli.js",
     "abilyo-mcp": "./dist/index.js",
     "webability-mcp": "./dist/index.js",
     "webability-mcp-http": "./dist/http.js",
     "webability-tunnel": "./dist/tunnel-cli.js"
   },
   "scripts": {
-    "build": "tsup src/cli.ts src/index.ts src/http.ts src/tunnel-cli.ts --format esm --dts --minify --clean",
+    "build": "tsup src/cli.ts src/index.ts src/http.ts src/tunnel-cli.ts src/scanWorker.ts --format esm --dts --minify --clean",
     "dev": "tsx src/index.ts",
     "dev:http": "tsx src/http.ts",
     "start:http": "node dist/http.js",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "clean": "rm -rf dist",
-    "test": "tsx --test test/*.test.ts"
+    "test": "WEBABILITY_API_URL=http://127.0.0.1:9 tsx --test test/*.test.ts"
   },
   "keywords": [
     "a11y",
@@ -42,7 +42,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "@posthog/mcp": "0.17.0",
-    "@webability/core": "1.22.1",
+    "@webability/core": "1.23.4",
     "axe-core": "^4.11.3",
     "jsdom": "^29.0.2",
     "parse5": "8.0.1",
@@ -64,9 +64,9 @@
   "homepage": "https://www.webability.io/mcp",
   "repository": {
     "type": "git",
-    "url": "https://github.com/snayyar00/webability-mcp.git"
+    "url": "https://github.com/Webabilityio/webability-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/snayyar00/webability-mcp/issues"
+    "url": "https://github.com/Webabilityio/webability-mcp/issues"
   }
 }

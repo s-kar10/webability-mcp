@@ -55,7 +55,7 @@ function diagnostic(body: unknown): body is Diagnostic {
 
 /** Both callers validate the public target before sending it to this endpoint. */
 export async function checkInstallApi(url: string, token?: string): Promise<Diagnostic> {
-  const response = await fetch(new URL('/check-install', apiBaseUrl()), {
+  const response = await fetch(`${apiBaseUrl()}/check-install`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
     body: JSON.stringify({ url }),

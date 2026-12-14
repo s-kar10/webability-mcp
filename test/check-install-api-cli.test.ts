@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkInstallApi } from '../src/installApi.ts'
 import { spawn } from 'node:child_process'
 import { createServer as httpServer } from 'node:http'
 import { once } from 'node:events'
@@ -83,7 +84,7 @@ test('CLI writes complete diagnoses to stdout and failures to stderr with distin
   }
   for (const state of Object.keys(observations) as Array<keyof typeof observations>) {
     body = diagnosis(state)
-    const result = await cli(['check-install', target])
+    const result = await cli([target])
     assert.equal(result.code, state === 'installed' ? 0 : 1)
     assert.equal(result.stderr, '')
     assert.deepEqual(JSON.parse(result.stdout), body)
@@ -95,19 +96,19 @@ test('CLI writes complete diagnoses to stdout and failures to stderr with distin
   ] as const) {
     status = httpStatus
     body = payload
-    const result = await cli(['check-install', target])
+    const result = await cli([target])
     assert.equal(result.code, 2)
     assert.equal(result.stdout, '')
     assert.match(result.stderr, message)
   }
   const before = requests
-  for (const args of [[], ['check-install', 'localhost:8080'], ['check-install', 'https://user:pass@example.com/']]) {
+  for (const args of [[], ['localhost:8080'], ['https://user:pass@example.com/'], [target, 'extra']]) {
     const result = await cli(args)
     assert.equal(result.code, 2)
     assert.equal(result.stdout, '')
   }
   assert.equal(requests, before)
-  const offline = await cli(['check-install', target], 'http://127.0.0.1:1')
+  const offline = await cli([target], 'http://127.0.0.1:1')
   assert.equal(offline.code, 2)
   assert.equal(offline.stdout, '')
   assert.match(offline.stderr, /fetch failed/)
@@ -129,4 +130,17 @@ test('local MCP observes a localhost page without calling the API', async t => {
   assert.equal(result.structuredContent?.state, 'not_installed')
   assert.equal(result.structuredContent?.finalUrl, url)
   assert.equal(fetch.mock.callCount(), 0)
+})
+
+test('checkInstallApi keeps a path prefix in WEBABILITY_API_URL', async t => {
+  const before = process.env.WEBABILITY_API_URL
+  process.env.WEBABILITY_API_URL = 'https://api.example.test/v2'
+  t.after(() => { if (before === undefined) delete process.env.WEBABILITY_API_URL; else process.env.WEBABILITY_API_URL = before })
+  let seen = ''
+  t.mock.method(globalThis, 'fetch', (endpoint: string | URL) => {
+    seen = String(endpoint)
+    return Response.json(diagnosis('installed'))
+  })
+  await checkInstallApi(target)
+  assert.equal(seen, 'https://api.example.test/v2/check-install')
 })

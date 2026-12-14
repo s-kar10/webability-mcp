@@ -1,7 +1,7 @@
 import dnsPromises from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { withDeadline } from './deadline.js'
-import { isBlockedAddress } from './egressProxy.js'
+import { isBlockedAddress, normalizeHost } from './egressProxy.js'
 
 export function schemeForBareUrl(raw: string): 'http' | 'https' {
   const authority = raw.split(/[/?#]/, 1)[0].toLowerCase()
@@ -37,17 +37,20 @@ export async function assertSafeUrl(raw: string): Promise<void> {
     throw new Error(`invalid URL "${raw}"`)
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error(`scheme "${u.protocol}" not allowed`)
+  // WHATWG URL keeps the brackets on an IPv6 hostname (`[::1]`), and isIP
+  // rejects that form, so a bracketed literal fell through to DNS and was
+  // reported as unresolvable instead of blocked.
+  const host = normalizeHost(u.hostname)
   let addrs: string[]
-  const host = u.hostname.replace(/^\[|\]$/g, '')
   if (isIP(host)) {
     addrs = [host]
   } else {
     try {
-      addrs = (await withDeadline(() => dnsPromises.lookup(u.hostname, { all: true }), DNS_LOOKUP_DEADLINE_MS, 'dns lookup')).map((r) => r.address)
+      addrs = (await withDeadline(() => dnsPromises.lookup(host, { all: true }), DNS_LOOKUP_DEADLINE_MS, 'dns lookup')).map((r) => r.address)
     } catch {
-      throw new Error(`cannot resolve host "${u.hostname}"`)
+      throw new Error(`cannot resolve host "${host}"`)
     }
   }
-  if (addrs.length === 0) throw new Error(`no addresses for "${u.hostname}"`)
-  for (const a of addrs) if (isBlockedAddress(a)) throw new Error(`"${u.hostname}" resolves to blocked internal address ${a}`)
+  if (addrs.length === 0) throw new Error(`no addresses for "${host}"`)
+  for (const a of addrs) if (isBlockedAddress(a)) throw new Error(`"${host}" resolves to blocked internal address ${a}`)
 }

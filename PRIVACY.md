@@ -10,6 +10,9 @@ This document covers, per feature, what stays on your machine and what leaves it
 - **Two tools** — `generate_ai_fix` and `visual_audit` — send additional content (an HTML snippet, or a screenshot) to WebAbility's API so it can call a third-party LLM on your behalf. WebAbility does not store that content; the LLM provider sees it in transit under its own retention policy.
 - **`generate_report_pdf`** (local server only) sends the findings you pass it, with their HTML snippets, selectors and the page URL, to WebAbility's API to render the PDF.
 - **Scan history is written only to your disk** (`~/.webability/scans/`) — never uploaded.
+- **`submit_feedback`** sends exactly what the agent wrote — `task`, `kind`, `impact`, `description`, optional tool name — to PostHog (hosted, or local when you set a PostHog key). No page content, and bearer tokens / email addresses are redacted. Without a key it appends one line to `~/.webability/feedback.jsonl` and sends nothing.
+- **`search_docs`** reads a static index inside this package. No network, no account.
+- **`cookies` / `interactions`** (page setup on `scan_page` and `flow_scan`) never reach WebAbility. Cookie name/value pairs are set on the browser context for that one call and discarded with it; results name cookies by COUNT, never by content. `storageState` is a local file and is refused on the hosted server.
 
 ## Tools that run locally
 
@@ -24,6 +27,15 @@ Every scan-shaped tool call (`scan_page`, `flow_scan`, `scan_html`, `visual_audi
 - `<scan-id>.json` — the full tool response, capped at your most recent 500 results (older ones are pruned)
 
 This never leaves your machine. Browse it with the `scan_history` tool or `jq`/`cat` directly. Disable with `WEBABILITY_SCAN_LOG=off`; relocate with `WEBABILITY_SCAN_LOG_DIR`.
+
+## Pages behind a login or a consent wall
+
+`scan_page` and `flow_scan` take `cookies` and `interactions` on both transports.
+
+- `cookies` are name/value pairs the caller sends with the call. They are put on the one browser context that call opens, before the first navigation, and the context is closed with the scan. Nothing is written to disk and nothing is stored between calls. **Values are secrets**: the result reports how many cookies were applied, never what they contained.
+- `interactions` are up to 10 steps (`click`, `fill`, `waitFor`, `wait`) the server runs on the page after it loads. The selectors and fill values travel with the call; the fill values are the only text the caller writes into the page, and they are also not echoed back.
+- On the hosted server both run inside our cloud browser, so a page behind a login is reachable without moving the session file: only the cookie pairs you name cross the wire.
+- `storageState` is a local-only file holding cookies **and** localStorage. The hosted server refuses it rather than reading a path it cannot see.
 
 ## Telemetry (sent to WebAbility, on by default)
 
@@ -42,7 +54,7 @@ This is used for WebAbility's own product usage visibility (an internal admin da
 
 ## PostHog MCP Analytics (optional)
 
-When `POSTHOG_PROJECT_API_KEY` or `POSTHOG_API_KEY` is set, the server instruments MCP protocol usage with `@posthog/mcp`. It sends usage metadata to PostHog, including initialize events, tools/list events, tool-call events, tool name, duration, client name/version, protocol version, and whether the call errored. For hosted HTTP mode, the caller is identified by a one-way SHA-256 hash of the WebAbility token; the token itself is never sent.
+When `POSTHOG_PROJECT_API_KEY` or `POSTHOG_API_KEY` is set, the server instruments MCP protocol usage with `@posthog/mcp`. It sends usage metadata to PostHog, including initialize events, tools/list events, tool-call events, tool name, duration, client name/version, protocol version, and whether the call errored. For hosted HTTP mode, the caller is identified by a one-way SHA-256 hash of the WebAbility token; the token itself is never sent. Calls made with the shared operator `MCP_AUTH_TOKEN` are identified by the constant string `webability-operator` — that token has no account behind it, and hashing or sending the token itself would let one holder's traffic be singled out.
 
 WebAbility applies a `beforeSend` redaction layer that deletes PostHog's `$mcp_parameters` and `$mcp_response` fields. This prevents raw tool arguments and responses from being sent to PostHog, including HTML snippets, issue HTML, screenshots, full scan results, generated code, local file paths, and `scan_history` responses.
 
@@ -81,4 +93,4 @@ The PDF is rendered on WebAbility's side. The tool sends the page URL, its hostn
 ## Links
 
 - [WebAbility's privacy policy](https://www.webability.io/privacy-policy) — governs data WebAbility itself processes (the telemetry event, `generate_ai_fix`, `visual_audit`, `generate_report_pdf`, and the hosted AI judge above).
-- Questions or a data-handling concern specific to this package: open an issue at [github.com/snayyar00/webability-mcp](https://github.com/snayyar00/webability-mcp).
+- Questions or a data-handling concern specific to this package: open an issue at [github.com/Webabilityio/webability-mcp](https://github.com/Webabilityio/webability-mcp).
